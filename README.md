@@ -2,6 +2,10 @@
 
 Spring Boot Lab 02 implementation for the `edu.sst.campusequipmentlending` package.
 
+## Repository
+
+Public GitHub repository: https://github.com/Ran1t/Campus-Equipment-Lending
+
 ## Requirements
 
 - Java 17+
