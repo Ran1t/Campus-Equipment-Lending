@@ -3,31 +3,113 @@
     "name": "Campus Equipment Lending",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "profileId", "value": "1"},
+    {"key": "listingId", "value": "1"}
+  ],
   "item": [
     {
       "name": "Create profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.collectionVariables.set('profileId', pm.response.json().id);"],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [{"key": "Content-Type", "value": "application/json"}],
-        "url": "http://localhost:8080/api/profiles",
-        "body": {"mode": "raw", "raw": "{\n  \"name\": \"Media Lab Lending Desk\",\n  \"contactEmail\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Camera and audio equipment\",\n  \"supportedCategories\": [\"media\"]\n}"}
+        "url": "{{baseUrl}}/api/profiles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Media Lab Lending Desk\",\n  \"contactEmail\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Camera and audio equipment\",\n  \"supportedCategories\": [\"media\"]\n}",
+          "options": {"raw": {"language": "json"}}
+        }
       }
     },
     {
       "name": "List profiles",
-      "request": {"method": "GET", "url": "http://localhost:8080/api/profiles"}
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/profiles"}
     },
     {
-      "name": "Search profile by tag",
-      "request": {"method": "GET", "url": "http://localhost:8080/api/profiles/search?tag=MEDIA"}
+      "name": "Get profile",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/profiles/{{profileId}}"}
+    },
+    {
+      "name": "Replace profile",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Media Lab Lending Desk\",\n  \"contactEmail\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Camera, video, and audio equipment\",\n  \"supportedCategories\": [\"media\", \"video\"]\n}",
+          "options": {"raw": {"language": "json"}}
+        }
+      }
+    },
+    {
+      "name": "Patch profile",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentSummary\": \"Camera and audio equipment\"\n}",
+          "options": {"raw": {"language": "json"}}
+        }
+      }
+    },
+    {
+      "name": "Search profiles by tag",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/profiles/search?tag=MEDIA"}
     },
     {
       "name": "Create listing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.collectionVariables.set('listingId', pm.response.json().id);"],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [{"key": "Content-Type", "value": "application/json"}],
-        "url": "http://localhost:8080/api/listings",
-        "body": {"mode": "raw", "raw": "{\n  \"assetName\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with battery and bag\",\n  \"categories\": [\"camera\"],\n  \"ownerId\": 1\n}"}
+        "url": "{{baseUrl}}/api/listings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assetName\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with battery and bag\",\n  \"categories\": [\"camera\"],\n  \"ownerId\": {{profileId}}\n}",
+          "options": {"raw": {"language": "json"}}
+        }
+      }
+    },
+    {
+      "name": "List listings",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/listings"}
+    },
+    {
+      "name": "Get listing",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/listings/{{listingId}}"}
+    },
+    {
+      "name": "Replace listing",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{baseUrl}}/api/listings/{{listingId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assetName\": \"Camera CAM-014\",\n  \"description\": \"Updated mirrorless camera kit with battery and bag\",\n  \"categories\": [\"camera\", \"media\"],\n  \"ownerId\": {{profileId}}\n}",
+          "options": {"raw": {"language": "json"}}
+        }
       }
     },
     {
@@ -35,17 +117,21 @@
       "request": {
         "method": "PATCH",
         "header": [{"key": "Content-Type", "value": "application/json"}],
-        "url": "http://localhost:8080/api/listings/1",
-        "body": {"mode": "raw", "raw": "{\n  \"description\": \"Updated mirrorless camera kit\"\n}"}
+        "url": "{{baseUrl}}/api/listings/{{listingId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Updated mirrorless camera kit\"\n}",
+          "options": {"raw": {"language": "json"}}
+        }
       }
     },
     {
-      "name": "Search listing by tag",
-      "request": {"method": "GET", "url": "http://localhost:8080/api/listings/search?tag=CAMERA"}
+      "name": "Search listings by tag",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/listings/search?tag=CAMERA"}
     },
     {
       "name": "Find listings by owner",
-      "request": {"method": "GET", "url": "http://localhost:8080/api/listings/by-owner/1"}
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"}
     }
   ]
 }
