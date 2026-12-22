@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "Campus Equipment Lending",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create profile",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/profiles",
+        "body": {"mode": "raw", "raw": "{\n  \"name\": \"Media Lab Lending Desk\",\n  \"contactEmail\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Camera and audio equipment\",\n  \"supportedCategories\": [\"media\"]\n}"}
+      }
+    },
+    {
+      "name": "List profiles",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/profiles"}
+    },
+    {
+      "name": "Search profile by tag",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/profiles/search?tag=MEDIA"}
+    },
+    {
+      "name": "Create listing",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/listings",
+        "body": {"mode": "raw", "raw": "{\n  \"assetName\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with battery and bag\",\n  \"categories\": [\"camera\"],\n  \"ownerId\": 1\n}"}
+      }
+    },
+    {
+      "name": "Patch listing description",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "http://localhost:8080/api/listings/1",
+        "body": {"mode": "raw", "raw": "{\n  \"description\": \"Updated mirrorless camera kit\"\n}"}
+      }
+    },
+    {
+      "name": "Search listing by tag",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/listings/search?tag=CAMERA"}
+    },
+    {
+      "name": "Find listings by owner",
+      "request": {"method": "GET", "url": "http://localhost:8080/api/listings/by-owner/1"}
+    }
+  ]
+}
