@@ -35,3 +35,6 @@ data/*.trace.db
 
 ### VS Code ###
 .vscode/
+
+### Local secrets ###
+.env

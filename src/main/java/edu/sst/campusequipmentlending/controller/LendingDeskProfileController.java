@@ -1,62 +1,11 @@
 package edu.sst.campusequipmentlending.controller;
-
-import edu.sst.campusequipmentlending.dto.LendingDeskProfileCreateRequest;
-import edu.sst.campusequipmentlending.dto.LendingDeskProfilePatchRequest;
-import edu.sst.campusequipmentlending.dto.LendingDeskProfileReplaceRequest;
-import edu.sst.campusequipmentlending.dto.LendingDeskProfileResponse;
-import edu.sst.campusequipmentlending.service.LendingDeskProfileService;
-import jakarta.validation.Valid;
-import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-@RestController
-@RequestMapping("/api/profiles")
-public class LendingDeskProfileController {
-    private final LendingDeskProfileService service;
-
-    public LendingDeskProfileController(LendingDeskProfileService service) {
-        this.service = service;
-    }
-
-    @PostMapping
-    public ResponseEntity<LendingDeskProfileResponse> create(@Valid @RequestBody LendingDeskProfileCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
-    }
-
-    @GetMapping
-    public List<LendingDeskProfileResponse> findAll() {
-        return service.findAll();
-    }
-
-    @GetMapping("/{id}")
-    public LendingDeskProfileResponse findById(@PathVariable Long id) {
-        return service.findById(id);
-    }
-
-    @PutMapping("/{id}")
-    public LendingDeskProfileResponse replace(@PathVariable Long id,
-                                               @Valid @RequestBody LendingDeskProfileReplaceRequest request) {
-        return service.replace(id, request);
-    }
-
-    @PatchMapping("/{id}")
-    public LendingDeskProfileResponse patch(@PathVariable Long id,
-                                             @RequestBody LendingDeskProfilePatchRequest request) {
-        return service.patch(id, request);
-    }
-
-    @GetMapping("/search")
-    public List<LendingDeskProfileResponse> searchByTag(@RequestParam String tag) {
-        return service.searchByTag(tag);
-    }
+import edu.sst.campusequipmentlending.dto.*;import edu.sst.campusequipmentlending.service.LendingDeskProfileService;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.http.*;import org.springframework.validation.annotation.Validated;import org.springframework.web.bind.annotation.*;
+@RestController @Validated @RequestMapping("/api/profiles") public class LendingDeskProfileController {
+ private final LendingDeskProfileService service; public LendingDeskProfileController(LendingDeskProfileService s){service=s;}
+ @PostMapping public ResponseEntity<LendingDeskProfileResponse> create(@Valid @RequestBody LendingDeskProfileCreateRequest r){return ResponseEntity.status(HttpStatus.CREATED).body(service.create(r));}
+ @GetMapping public LendingDeskProfilePageResponse findAll(@RequestParam(defaultValue="0") @Min(0) int page,@RequestParam(defaultValue="10") @Min(1) @Max(100) int size){return service.findAll(page,size);}
+ @GetMapping("/{id}") public LendingDeskProfileResponse findById(@PathVariable @Positive Long id){return service.findById(id);}
+ @PutMapping("/{id}") public LendingDeskProfileResponse replace(@PathVariable @Positive Long id,@Valid @RequestBody LendingDeskProfileReplaceRequest r){return service.replace(id,r);}
+ @PatchMapping("/{id}") public LendingDeskProfileResponse patch(@PathVariable @Positive Long id,@Valid @RequestBody LendingDeskProfilePatchRequest r){return service.patch(id,r);}
+ @GetMapping("/search") public LendingDeskProfilePageResponse searchByTag(@RequestParam @NotBlank @Size(min=1,max=40) String tag,@RequestParam(defaultValue="0") @Min(0) int page,@RequestParam(defaultValue="10") @Min(1) @Max(100) int size){return service.searchByTag(tag,page,size);}
 }

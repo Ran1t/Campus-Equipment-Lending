@@ -16,7 +16,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:campus-api-tests;DB_CLOSE_DELAY=-1")
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:campus-api-tests;DB_CLOSE_DELAY=-1",
+        "spring.datasource.username=sa",
+        "spring.datasource.password="
+})
 @AutoConfigureMockMvc
 class CampusEquipmentLendingApplicationTests {
     @Autowired
@@ -26,10 +30,10 @@ class CampusEquipmentLendingApplicationTests {
     void profileAndListingApiCoversCrudSearchValidationAndOwnership() throws Exception {
         mockMvc.perform(get("/api/profiles"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.content.length()").value(0));
         mockMvc.perform(get("/api/listings"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.content.length()").value(0));
 
         MvcResult createdProfile = mockMvc.perform(post("/api/profiles")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -45,18 +49,18 @@ class CampusEquipmentLendingApplicationTests {
 
         mockMvc.perform(get("/api/profiles"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Media Lab Lending Desk"))
-                .andExpect(jsonPath("$[0].supportedCategories[0]").value("media"));
+                .andExpect(jsonPath("$.content[0].name").value("Media Lab Lending Desk"))
+                .andExpect(jsonPath("$.content[0].supportedCategories[0]").value("media"));
         mockMvc.perform(get("/api/profiles/{id}", profileId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(profileId))
                 .andExpect(jsonPath("$.contactEmail").value("media-desk@example.test"));
         mockMvc.perform(get("/api/profiles/search").param("tag", "MEDIA"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(profileId));
+                .andExpect(jsonPath("$.content[0].id").value(profileId));
         mockMvc.perform(get("/api/profiles/search").param("tag", "no-match"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.content.length()").value(0));
         mockMvc.perform(get("/api/profiles/{id}", Long.MAX_VALUE))
                 .andExpect(status().isNotFound());
         mockMvc.perform(post("/api/profiles")
@@ -143,22 +147,22 @@ class CampusEquipmentLendingApplicationTests {
 
         mockMvc.perform(get("/api/listings"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].assetName").value("Camera CAM-014"));
+                .andExpect(jsonPath("$.content[0].assetName").value("Camera CAM-014"));
         mockMvc.perform(get("/api/listings/{id}", itemId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ownerId").value(profileId));
         mockMvc.perform(get("/api/listings/search").param("tag", "CAMERA"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(itemId));
+                .andExpect(jsonPath("$.content[0].id").value(itemId));
         mockMvc.perform(get("/api/listings/search").param("tag", "missing"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.content.length()").value(0));
         mockMvc.perform(get("/api/listings/by-owner/{ownerId}", profileId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(itemId));
+                .andExpect(jsonPath("$.content[0].id").value(itemId));
         mockMvc.perform(get("/api/listings/by-owner/{ownerId}", secondProfileId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.content.length()").value(0));
         mockMvc.perform(get("/api/listings/by-owner/{ownerId}", Long.MAX_VALUE))
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/listings/{id}", Long.MAX_VALUE))
@@ -176,10 +180,10 @@ class CampusEquipmentLendingApplicationTests {
                 .andExpect(jsonPath("$.categories.length()").value(2));
         mockMvc.perform(get("/api/listings/by-owner/{ownerId}", secondProfileId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(itemId));
+                .andExpect(jsonPath("$.content[0].id").value(itemId));
         mockMvc.perform(get("/api/listings/by-owner/{ownerId}", profileId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.content.length()").value(0));
         mockMvc.perform(patch("/api/listings/{id}", itemId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"Patched description\"}"))

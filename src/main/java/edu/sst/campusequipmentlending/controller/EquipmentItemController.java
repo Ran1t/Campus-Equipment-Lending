@@ -1,67 +1,12 @@
 package edu.sst.campusequipmentlending.controller;
-
-import edu.sst.campusequipmentlending.dto.EquipmentItemCreateRequest;
-import edu.sst.campusequipmentlending.dto.EquipmentItemPatchRequest;
-import edu.sst.campusequipmentlending.dto.EquipmentItemReplaceRequest;
-import edu.sst.campusequipmentlending.dto.EquipmentItemResponse;
-import edu.sst.campusequipmentlending.service.EquipmentItemService;
-import jakarta.validation.Valid;
-import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-@RestController
-@RequestMapping("/api/listings")
-public class EquipmentItemController {
-    private final EquipmentItemService service;
-
-    public EquipmentItemController(EquipmentItemService service) {
-        this.service = service;
-    }
-
-    @PostMapping
-    public ResponseEntity<EquipmentItemResponse> create(@Valid @RequestBody EquipmentItemCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
-    }
-
-    @GetMapping
-    public List<EquipmentItemResponse> findAll() {
-        return service.findAll();
-    }
-
-    @GetMapping("/{id}")
-    public EquipmentItemResponse findById(@PathVariable Long id) {
-        return service.findById(id);
-    }
-
-    @PutMapping("/{id}")
-    public EquipmentItemResponse replace(@PathVariable Long id,
-                                         @Valid @RequestBody EquipmentItemReplaceRequest request) {
-        return service.replace(id, request);
-    }
-
-    @PatchMapping("/{id}")
-    public EquipmentItemResponse patch(@PathVariable Long id,
-                                       @RequestBody EquipmentItemPatchRequest request) {
-        return service.patch(id, request);
-    }
-
-    @GetMapping("/search")
-    public List<EquipmentItemResponse> searchByTag(@RequestParam String tag) {
-        return service.searchByTag(tag);
-    }
-
-    @GetMapping("/by-owner/{ownerId}")
-    public List<EquipmentItemResponse> findByOwnerId(@PathVariable Long ownerId) {
-        return service.findByOwnerId(ownerId);
-    }
+import edu.sst.campusequipmentlending.dto.*;import edu.sst.campusequipmentlending.service.EquipmentItemService;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.http.*;import org.springframework.validation.annotation.Validated;import org.springframework.web.bind.annotation.*;
+@RestController @Validated @RequestMapping("/api/listings") public class EquipmentItemController {
+ private final EquipmentItemService service;public EquipmentItemController(EquipmentItemService s){service=s;}
+ @PostMapping public ResponseEntity<EquipmentItemResponse> create(@Valid @RequestBody EquipmentItemCreateRequest r){return ResponseEntity.status(HttpStatus.CREATED).body(service.create(r));}
+ @GetMapping public EquipmentItemPageResponse findAll(@RequestParam(defaultValue="0") @Min(0) int page,@RequestParam(defaultValue="10") @Min(1) @Max(100) int size){return service.findAll(page,size);}
+ @GetMapping("/{id}") public EquipmentItemResponse findById(@PathVariable @Positive Long id){return service.findById(id);}
+ @PutMapping("/{id}") public EquipmentItemResponse replace(@PathVariable @Positive Long id,@Valid @RequestBody EquipmentItemReplaceRequest r){return service.replace(id,r);}
+ @PatchMapping("/{id}") public EquipmentItemResponse patch(@PathVariable @Positive Long id,@Valid @RequestBody EquipmentItemPatchRequest r){return service.patch(id,r);}
+ @GetMapping("/search") public EquipmentItemPageResponse searchByTag(@RequestParam @NotBlank @Size(min=1,max=40) String tag,@RequestParam(defaultValue="0") @Min(0) int page,@RequestParam(defaultValue="10") @Min(1) @Max(100) int size){return service.searchByTag(tag,page,size);}
+ @GetMapping("/by-owner/{ownerId}") public EquipmentItemPageResponse findByOwnerId(@PathVariable @Positive Long ownerId,@RequestParam(defaultValue="0") @Min(0) int page,@RequestParam(defaultValue="10") @Min(1) @Max(100) int size){return service.findByOwnerId(ownerId,page,size);}
 }
